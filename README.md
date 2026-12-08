@@ -1,5 +1,7 @@
 # CreditCalc – Loan EMI Calculator
 
+**Live Demo:** https://credit-calc-one.vercel.app/
+
 A full-stack **Loan EMI Calculator** built with **React, Node.js, Express, and PostgreSQL**. The backend is the single source of truth for all financial calculations using exact decimal arithmetic (`decimal.js`), input validation (`zod`), and persistent storage (`knex` + PostgreSQL).
 
 ---
