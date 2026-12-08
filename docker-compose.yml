@@ -1,0 +1,26 @@
+# Optional: local PostgreSQL for development and tests.
+#   docker compose up -d
+# Creates creditcalc_dev and creditcalc_test, owned by user "creditcalc".
+# Credentials below are for local development only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: creditcalc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: creditcalc
+      POSTGRES_PASSWORD: creditcalc_local
+      POSTGRES_DB: creditcalc_dev
+    ports:
+      - '5432:5432'
+    volumes:
+      - creditcalc-pgdata:/var/lib/postgresql/data
+      - ./backend/db/init/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U creditcalc -d creditcalc_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  creditcalc-pgdata:

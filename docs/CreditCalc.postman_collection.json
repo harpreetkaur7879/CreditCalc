@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "CreditCalc – Loan EMI API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synthetic examples only. Set baseUrl to your API (default http://localhost:4000/api/v1)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api/v1"
+    },
+    {
+      "key": "calculationId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Calculate EMI – ₹5 lakh, 10.5%, 5 years",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.test('EMI is 10746.95', () => pm.expect(d.monthlyEmi).to.eql(10746.95));",
+              "pm.test('principal + interest = total', () => pm.expect(Math.round((d.principal + d.totalInterest) * 100)).to.eql(Math.round(d.totalPayment * 100)));",
+              "pm.collectionVariables.set('calculationId', d.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/emi/calculate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"principal\": 500000,\n  \"annualInterestRate\": 10.5,\n  \"tenure\": 5,\n  \"tenureUnit\": \"YEARS\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Calculate EMI – zero interest, 12 months",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/emi/calculate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"principal\": 120000,\n  \"annualInterestRate\": 0,\n  \"tenure\": 12,\n  \"tenureUnit\": \"MONTHS\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid – negative amount, bad unit, extra field (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/emi/calculate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"principal\": -5,\n  \"annualInterestRate\": 10,\n  \"tenure\": 0,\n  \"tenureUnit\": \"DAYS\",\n  \"id\": \"hack\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Invalid – malformed JSON (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/emi/calculate",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"principal\": 500000,"
+        }
+      }
+    },
+    {
+      "name": "History – page 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/emi/history?page=1&limit=10"
+      }
+    },
+    {
+      "name": "History – by id",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/emi/history/{{calculationId}}"
+      }
+    },
+    {
+      "name": "History – unknown id (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/emi/history/3f1c8a52-9d7e-4b8a-9a43-0e6c1b2f7d11"
+      }
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    }
+  ]
+}
